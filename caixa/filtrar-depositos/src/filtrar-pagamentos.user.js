@@ -16,6 +16,7 @@
 
     function main() {
         console.log("Página correta, iniciando script...")
+        insereBotao()
     }
 
     //verifica se está na página correta
@@ -34,7 +35,10 @@
     observer.observe(document.body, { childList: true, subtree: true })
 
     function insereBotao() {
-        const tbody = document.querySelector("rich-panel-body table tbody")
+        var tbody = document.querySelector(objetoAlvo)
+        while (tbody.tagName !== "TBODY") {
+            tbody = tbody.parentElement
+        }
         const tr = document.createElement("tr")
         tr.innerHTML = `
             <td></td>
@@ -44,7 +48,7 @@
             <td></td>
             <td><button>Imprimir Extrato</button></td>
         `
-        tbody.appendChild(tr)
+        
     }
 
     function extrato() {

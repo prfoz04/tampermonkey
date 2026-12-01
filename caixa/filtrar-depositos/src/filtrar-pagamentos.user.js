@@ -11,5 +11,26 @@
 // ==/UserScript==
 
 (async function () {
-    
+    //usa esse objeto como referência para saber se está na página correta
+    const objetoAlvo = ".icone a .hand.noBorder"
+
+    function main() {
+        console.log("Página correta, iniciando script...")
+    }
+
+    //verifica se está na página correta
+    if (document.querySelector(objetoAlvo)) {
+        main()
+        return
+    }
+
+    const observer = new MutationObserver(() => {
+        if (document.querySelector(objetoAlvo)) {
+            observer.disconnect()
+            main()
+        }
+    })
+
+    observer.observe(document.body, { childList: true, subtree: true })
+
 })();

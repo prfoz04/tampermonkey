@@ -29,7 +29,11 @@
     /**
      * busca todas as páginas e coloca todas na inicial
      */
-    function setTabelaCompleta() {
+    async function setTabelaCompleta() {
+        var carregamento = getElementoCarregamento()
+        if (carregamento) {
+            await esperarElementoDesaparecer(carregamento)
+        }
         const tabelas = [getTabela()]
 
         /**
@@ -37,6 +41,10 @@
          */
         let botaoProximo
         while (possuiProximaPagina()) {
+            carregamento = getElementoCarregamento()
+            if (carregamento) {
+                await esperarElementoDesaparecer(carregamento)
+            }
             botaoProximo.click()
             tabelas.push(getTabela())
         }
@@ -57,25 +65,34 @@
      * @param {HTMLElement} tabela 
      */
     function filtrarTabela(tabela) {
-        for (const tr of tabela.querySelectorAll("tr")) 
-            tr.remove()
+
     }
 
-    function main() {
+    /**
+     * busca o elemento de carregamento da tela, caso exista
+     * @return {HTMLElement | null}
+     */
+    function getElementoCarregamento() {
+        for (const td of document.querySelectorAll("td")) 
+            if (td.textContent.includes("Aguarde..."))
+                return td
+        return null
+    }
+
+    async function main() {
+        const elementoCarregamento = getElementoCarregamento()
+        if (elementoCarregamento) {
+            await esperarElementoDesaparecer(elementoCarregamento)
+        }
         console.log("Página correta, iniciando script...")
         setTabelaCompleta()
     }
 
-    //verifica se está na página correta
-    if (document.querySelector(objetoAlvo)) {
-        main()
-        return
-    }
-
-    const observer = new MutationObserver(() => {
+    //verifica se esta na página correta
+    const observer = new MutationObserver(async () => {
         if (document.querySelector(objetoAlvo)) {
             observer.disconnect()
-            main()
+            await main()
         }
     })
 
@@ -97,8 +114,105 @@
         `
     }
 
-    function extrato() {
+/**
+ * Aguarda até que o elemento deixe de existir no DOM, fique oculto
+ * ou saia da área visível da tela (viewport).
+ *
+ * @param {string|Element} target - Seletor CSS ou elemento DOM.
+ * @param {Object} [options]
+ * @param {number} [options.timeout=10000] - Tempo máximo em ms antes de rejeitar.
+ * @param {boolean} [options.checkViewport=true] - Considera sair da tela (scroll) como "desaparecer".
+ * @returns {Promise<void>}
+ */
+function esperarElementoDesaparecer(target, options = {}) {
+  const { timeout = 10000, checkViewport = true } = options;
 
+  return new Promise((resolve, reject) => {
+    const el =
+      typeof target === "string" ? document.querySelector(target) : target;
+
+    // Se já não existe ou já está oculto/fora da tela, resolve imediatamente
+    if (!el || !estaVisivelNaTela(el, checkViewport)) {
+      resolve();
+      return;
     }
+
+    let timer = null;
+    let mutationObserver = null;
+    let intersectionObserver = null;
+
+    const limparEFinalizar = (fn, arg) => {
+      clearTimeout(timer);
+      mutationObserver?.disconnect();
+      intersectionObserver?.disconnect();
+      fn(arg);
+    };
+
+    const verificarEstado = () => {
+      if (!document.body.contains(el) || !estaVisivelNaTela(el, checkViewport)) {
+        limparEFinalizar(resolve);
+      }
+    };
+
+    // Observa remoção do DOM e mudanças de estilo/classe/atributos
+    mutationObserver = new MutationObserver(verificarEstado);
+    mutationObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["style", "class", "hidden"],
+    });
+
+    // Observa se o elemento saiu da viewport (ex.: rolou a página ou mudou de aba/posição)
+    if (checkViewport && "IntersectionObserver" in window) {
+      intersectionObserver = new IntersectionObserver((entries) => {
+        const entry = entries[0];
+        if (!entry || !entry.isIntersecting) {
+          verificarEstado();
+        }
+      });
+      intersectionObserver.observe(el);
+    }
+
+    if (timeout > 0) {
+      timer = setTimeout(() => {
+        limparEFinalizar(
+          reject,
+          new Error("Tempo esgotado aguardando o elemento desaparecer.")
+        );
+      }, timeout);
+    }
+  });
+}
+
+function estaVisivelNaTela(el, checkViewport) {
+  if (!el || !document.body.contains(el)) return false;
+
+  const style = window.getComputedStyle(el);
+  if (
+    style.display === "none" ||
+    style.visibility === "hidden" ||
+    parseFloat(style.opacity) === 0
+  ) {
+    return false;
+  }
+
+  const rect = el.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) {
+    return false;
+  }
+
+  if (checkViewport) {
+    const foraDaTela =
+      rect.bottom <= 0 ||
+      rect.top >= window.innerHeight ||
+      rect.right <= 0 ||
+      rect.left >= window.innerWidth;
+
+    if (foraDaTela) return false;
+  }
+
+  return true;
+}
 
 })();

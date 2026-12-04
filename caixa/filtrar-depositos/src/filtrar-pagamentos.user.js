@@ -36,7 +36,8 @@
         }
         const tabelas = []
         let pagina = 1
-
+        let volta = false
+        
         /**
          * @type {HTMLElement}
          */
@@ -77,7 +78,11 @@
             }
         }
 
-        let volta = false
+        //remove o botao de próxima página, caso exista
+        if (botaoProximo) {
+            botaoProximo.closest("table").remove()
+        }
+
         function possuiProximaPagina() {
             botaoProximo = null
             botaoAnterior = null

@@ -109,7 +109,10 @@
      * @param {HTMLElement} tabela 
      */
     function filtrarTabela(tabela) {
-
+        const botoesComprovante = tabela.querySelectorAll("a")
+        for (let botao of botoesComprovante) {
+            botao.click()
+        }
     }
 
     /**
@@ -131,6 +134,7 @@
         console.log("Página correta, iniciando script...")
         await setTabelaCompleta()
         insereBotao()
+        filtrarTabela(getTabela())
     }
 
     //verifica se esta na página correta

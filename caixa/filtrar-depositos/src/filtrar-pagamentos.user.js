@@ -64,13 +64,17 @@
             }
         }
 
+        let volta = false
         function possuiProximaPagina() {
             botaoProximo = null
             botaoAnterior = null
-            for (const td of document.querySelectorAll("td")) {
-                if (td.textContent.includes("Próximo")) {
-                    botaoProximo = td.querySelector("span")
-                    return true
+
+            if (!volta) {
+                for (const td of document.querySelectorAll("td")) {
+                    if (td.textContent.includes("Próximo")) {
+                        botaoProximo = td.querySelector("span")
+                        return true
+                    }
                 }
             }
             for (const td of document.querySelectorAll("td")) {

@@ -87,12 +87,10 @@
             botaoProximo = null
             botaoAnterior = null
 
-            if (!volta) {
-                for (const td of document.querySelectorAll("td")) {
-                    if (td.textContent.includes("Próximo")) {
-                        botaoProximo = td.querySelector("span")
-                        return true
-                    }
+            for (const td of document.querySelectorAll("td")) {
+                if (td.textContent.includes("Próximo")) {
+                    botaoProximo = td.querySelector("span")
+                    return !volta
                 }
             }
             for (const td of document.querySelectorAll("td")) {
@@ -132,6 +130,7 @@
         }
         console.log("Página correta, iniciando script...")
         await setTabelaCompleta()
+        insereBotao()
     }
 
     //verifica se esta na página correta
@@ -158,6 +157,7 @@
             <td></td>
             <td><button>Imprimir Extrato</button></td>
         `
+        getTabela().appendChild(tr)
     }
 
 /**

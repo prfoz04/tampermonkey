@@ -148,9 +148,10 @@
         div.style.alignItems = "right"
         div.style.padding = "2px"
 
-        const botao = document.createElement("button")
+        const botao = document.createElement("span")
         botao.textContent = "Extrato"
         botao.onclick = extrato
+        botao.style.border = "0.5px, black, solid"
 
         div.appendChild(botao)
         getTabela().closest("div").appendChild(div)

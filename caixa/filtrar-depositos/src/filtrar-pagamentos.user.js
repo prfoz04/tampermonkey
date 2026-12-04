@@ -40,19 +40,42 @@
          * @type {HTMLElement}
          */
         let botaoProximo
+        /**
+         * @type {HTMLElement}
+         */
+        let botaoAnterior
+        //salva a tabela e depois limpa ela
         while (possuiProximaPagina()) {
+            if (botaoProximo) {
+                botaoProximo.click()
+            } else if (botaoAnterior) {
+                botaoAnterior.click()
+            }
+
             carregamento = getElementoCarregamento()
             if (carregamento) {
                 await esperarElementoDesaparecer(carregamento)
             }
-            botaoProximo.click()
-            tabelas.push(getTabela())
+
+            var tabelaAtual = getTabela()
+            if (tabelaAtual) {
+                tabelas.push(tabelaAtual)
+                tabelaAtual.remove()
+            }
         }
 
         function possuiProximaPagina() {
+            botaoProximo = null
+            botaoAnterior = null
             for (const td of document.querySelectorAll("td")) {
                 if (td.textContent.includes("Próximo")) {
                     botaoProximo = td.querySelector("span")
+                    return true
+                }
+            }
+            for (const td of document.querySelectorAll("td")) {
+                if (td.textContent.includes("Anterior")) {
+                    botaoAnterior = td.querySelector("span")
                     return true
                 }
             }
@@ -85,7 +108,7 @@
             await esperarElementoDesaparecer(elementoCarregamento)
         }
         console.log("Página correta, iniciando script...")
-        setTabelaCompleta()
+        await setTabelaCompleta()
     }
 
     //verifica se esta na página correta

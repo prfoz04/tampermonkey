@@ -27,6 +27,32 @@
     }
 
     /**
+     * busca todas as páginas e coloca todas na inicial
+     */
+    function setTabelaCompleta() {
+        const tabelas = [getTabela()]
+
+        /**
+         * @type {HTMLElement}
+         */
+        let botaoProximo
+        while (possuiProximaPagina()) {
+            botaoProximo.click()
+            tabelas.push(getTabela())
+        }
+
+        function possuiProximaPagina() {
+            for (const td of document.querySelectorAll("td")) {
+                if (td.textContent.includes("Próximo")) {
+                    botaoProximo = td.querySelector("span")
+                    return true
+                }
+            }
+            return false
+        }
+    }
+
+    /**
      * Filtra a tabela deixando só os depósitos pagos
      * @param {HTMLElement} tabela 
      */
@@ -37,12 +63,7 @@
 
     function main() {
         console.log("Página correta, iniciando script...")
-        const tabela = getTabela()
-        if (tabela) {
-            filtrarTabela(tabela)
-        }
-        else 
-            console.error("Não foi possível encontrar a tabela de depósitos")
+        setTabelaCompleta()
     }
 
     //verifica se está na página correta

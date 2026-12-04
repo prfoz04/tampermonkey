@@ -34,7 +34,8 @@
         if (carregamento) {
             await esperarElementoDesaparecer(carregamento)
         }
-        const tabelas = [getTabela()]
+        const tabelas = []
+        let pagina = 1
 
         /**
          * @type {HTMLElement}
@@ -48,8 +49,10 @@
         while (possuiProximaPagina()) {
             if (botaoProximo) {
                 botaoProximo.click()
+                pagina++
             } else if (botaoAnterior) {
                 botaoAnterior.click()
+                pagina--
             }
 
             carregamento = getElementoCarregamento()
@@ -58,9 +61,19 @@
             }
 
             var tabelaAtual = getTabela()
-            if (tabelaAtual) {
+            if (tabelaAtual && pagina > 1) {
                 tabelas.push(tabelaAtual)
                 tabelaAtual.remove()
+            }
+        }
+
+        //insere as linhas na pagina um
+        if (pagina === 1 && tabelas.length > 0) {
+            const tabelaInicial = getTabela()
+            for (const tabela of tabelas) {
+                for (const tr of tabela.querySelectorAll("tr")) {
+                    tabelaInicial.appendChild(tr)
+                }
             }
         }
 
@@ -80,6 +93,7 @@
             for (const td of document.querySelectorAll("td")) {
                 if (td.textContent.includes("Anterior")) {
                     botaoAnterior = td.querySelector("span")
+                    volta = true
                     return true
                 }
             }

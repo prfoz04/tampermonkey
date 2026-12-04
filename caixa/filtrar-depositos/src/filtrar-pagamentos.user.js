@@ -69,12 +69,15 @@
             }
         }
 
+        //filtra a pagina 1
+        const pagina1 = getTabela()
+        await filtrarTabela(pagina1)
+
         //insere as linhas na pagina um
         if (pagina === 1 && tabelas.length > 0) {
-            const tabelaInicial = getTabela()
             for (const tabela of tabelas) {
                 for (const tr of tabela.querySelectorAll("tr")) {
-                    tabelaInicial.appendChild(tr)
+                    pagina1.appendChild(tr)
                 }
             }
         }

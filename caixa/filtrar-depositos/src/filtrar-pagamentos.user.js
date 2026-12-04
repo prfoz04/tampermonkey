@@ -144,10 +144,16 @@
     observer.observe(document.body, { childList: true, subtree: true })
 
     function insereBotao() {
+        const div = document.createElement("div")
+        div.style.alignItems = "right"
+        div.style.padding = "2px"
+
         const botao = document.createElement("button")
         botao.textContent = "Extrato"
         botao.onclick = extrato
-        getTabela().closest("div").appendChild(botao)
+
+        div.appendChild(botao)
+        getTabela().closest("div").appendChild(div)
     }
 
     function extrato() {

@@ -144,20 +144,14 @@
     observer.observe(document.body, { childList: true, subtree: true })
 
     function insereBotao() {
-        var tbody = document.querySelector(objetoAlvo)
-        while (tbody.tagName !== "TBODY") {
-            tbody = tbody.parentElement
-        }
-        const tr = document.createElement("tr")
-        tr.innerHTML = `
-            <td></td>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td><button>Imprimir Extrato</button></td>
-        `
-        getTabela().appendChild(tr)
+        const botao = document.createElement("button")
+        botao.textContent = "Extrato"
+        botao.onclick = extrato
+        getTabela().closest("div").appendChild(botao)
+    }
+
+    function extrato() {
+
     }
 
 /**

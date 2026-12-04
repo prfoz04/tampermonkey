@@ -108,10 +108,20 @@
      * Filtra a tabela deixando só os depósitos pagos
      * @param {HTMLElement} tabela 
      */
-    function filtrarTabela(tabela) {
+    async function filtrarTabela(tabela) {
         const botoesComprovante = tabela.querySelectorAll("a")
-        for (let botao of botoesComprovante) {
-            botao.click()
+        const botaoFechar = '[alt=Fechar]'
+        var carregamento
+        for (let i = botoesComprovante.length - 1; i >= 0; i--) {
+            carregamento = getElementoCarregamento()
+            if (carregamento) {
+                await esperarElementoDesaparecer(carregamento)
+            }
+            document.querySelector(botaoFechar).click()
+            carregamento = getElementoCarregamento()
+            if (carregamento) {
+                await esperarElementoDesaparecer(carregamento)
+            }
         }
     }
 
@@ -134,7 +144,7 @@
         console.log("Página correta, iniciando script...")
         await setTabelaCompleta()
         insereBotao()
-        filtrarTabela(getTabela())
+        await filtrarTabela(getTabela())
     }
 
     //verifica se esta na página correta

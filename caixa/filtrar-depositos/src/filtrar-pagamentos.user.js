@@ -14,9 +14,21 @@
     //usa esse objeto como referência para saber se está na página correta
     const objetoAlvo = ".icone a .hand.noBorder"
 
+    /**
+     * tenta encontrar a tabela de depósitos, caso não encontre retorna null
+     * @return {HTMLElement | null}
+     */
+    function getTabela() {
+        for (const tr of document.querySelectorAll("tr")) {
+            if (tr.textContent.includes("Depósito"))
+                return tr.parentElement
+        }
+        return null
+    }
+
     function main() {
         console.log("Página correta, iniciando script...")
-        insereBotao()
+        console.log(getTabela().innerHTML)
     }
 
     //verifica se está na página correta
@@ -48,7 +60,6 @@
             <td></td>
             <td><button>Imprimir Extrato</button></td>
         `
-        
     }
 
     function extrato() {

@@ -143,19 +143,42 @@
 
     observer.observe(document.body, { childList: true, subtree: true })
 
-    function insereBotao() {
-        const div = document.createElement("div")
-        div.style.alignItems = "right"
-        div.style.padding = "2px"
+   function insereBotao() {
+        const containerAlvo = getTabela()?.closest("div");
+        if (!containerAlvo) return;
 
-        const botao = document.createElement("span")
-        botao.textContent = "Extrato"
-        botao.onclick = extrato
-        botao.style.border = "0.5px, black, solid"
+        const div = document.createElement("div");
+        div.style.display = "flex";
+        div.style.justifyContent = "flex-end"; // alinha o conteúdo à direita
+        div.style.padding = "4px 2px";
 
-        div.appendChild(botao)
-        getTabela().closest("div").appendChild(div)
-    }
+        const botao = document.createElement("span");
+        botao.textContent = "Extrato";
+        botao.role = "button";
+        botao.tabIndex = 0;
+        botao.onclick = extrato;
+
+        // Aparência de botão
+        botao.style.border = "1px solid #000";
+        botao.style.borderRadius = "4px";
+        botao.style.padding = "4px 10px";
+        botao.style.backgroundColor = "#f0f0f0";
+        botao.style.color = "#000";
+        botao.style.cursor = "pointer";
+        botao.style.userSelect = "none";
+        botao.style.fontSize = "14px";
+
+        // Feedback visual simples ao passar o mouse
+        botao.onmouseenter = () => {
+            botao.style.backgroundColor = "#e2e2e2";
+        };
+        botao.onmouseleave = () => {
+            botao.style.backgroundColor = "#f0f0f0";
+        };
+
+        div.appendChild(botao);
+        containerAlvo.appendChild(div);
+}
 
     function extrato() {
 

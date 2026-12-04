@@ -26,9 +26,23 @@
         return null
     }
 
+    /**
+     * Filtra a tabela deixando só os depósitos pagos
+     * @param {HTMLElement} tabela 
+     */
+    function filtrarTabela(tabela) {
+        for (const tr of tabela.querySelectorAll("tr")) 
+            tr.remove()
+    }
+
     function main() {
         console.log("Página correta, iniciando script...")
-        console.log(getTabela().innerHTML)
+        const tabela = getTabela()
+        if (tabela) {
+            filtrarTabela(tabela)
+        }
+        else 
+            console.error("Não foi possível encontrar a tabela de depósitos")
     }
 
     //verifica se está na página correta

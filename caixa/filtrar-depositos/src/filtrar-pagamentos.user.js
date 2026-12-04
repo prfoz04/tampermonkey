@@ -63,6 +63,7 @@
 
             var tabelaAtual = getTabela()
             if (tabelaAtual && pagina > 1) {
+                await filtrarTabela(tabelaAtual)
                 tabelas.push(tabelaAtual)
                 tabelaAtual.remove()
             }
@@ -110,14 +111,27 @@
      */
     async function filtrarTabela(tabela) {
         const botoesComprovante = tabela.querySelectorAll("a")
-        const botaoFechar = '[alt=Fechar]'
+        const botoesFechar = document.querySelectorAll("span.icon.icon-closethick")
         var carregamento
         for (let i = botoesComprovante.length - 1; i >= 0; i--) {
+
             carregamento = getElementoCarregamento()
             if (carregamento) {
                 await esperarElementoDesaparecer(carregamento)
             }
-            document.querySelector(botaoFechar).click()
+
+            botoesComprovante[i].click()
+            if (carregamento) {
+                await esperarElementoDesaparecer(carregamento)
+            }
+
+            botoesFechar[botoesFechar.length-1].click()
+            carregamento = getElementoCarregamento()
+            if (carregamento) {
+                await esperarElementoDesaparecer(carregamento)
+            }
+
+            botoesFechar[botoesFechar.length-1].click()
             carregamento = getElementoCarregamento()
             if (carregamento) {
                 await esperarElementoDesaparecer(carregamento)
@@ -144,7 +158,6 @@
         console.log("Página correta, iniciando script...")
         await setTabelaCompleta()
         insereBotao()
-        await filtrarTabela(getTabela())
     }
 
     //verifica se esta na página correta

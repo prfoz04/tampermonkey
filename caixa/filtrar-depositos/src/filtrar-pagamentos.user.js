@@ -113,44 +113,40 @@
      * @param {HTMLElement} tabela 
      */
     async function filtrarTabela(tabela) {
-        const botoesComprovante = tabela.querySelectorAll("a");
-        const regexCodigo = /CEF\d+( )*(\d+.)*\d{3},\d{2}[A-Z]*/;
+        const botoesComprovante = tabela.querySelectorAll("a")
+        const regexCodigo = /CEF\d+( )*(\d+.)*\d{3},\d{2}[A-Z]*/
 
-        const fecharGuiaAtual = () => {
-            const botoes = Array.from(document.querySelectorAll("span.icon.icon-closethick")).filter((el) => estaVisivelNaTela(el, false));
-            const alvo = botoes[botoes.length - 1];
-            if (alvo) {
-                alvo.click();
-            }
-        };
-
+        var carregamento
         for (let i = 0; i < botoesComprovante.length; i++) {
-            let carregamento = getElementoCarregamento();
+
+            carregamento = getElementoCarregamento()
             if (carregamento) {
-                await esperarElementoDesaparecer(carregamento, { checkViewport: false });
+                await esperarElementoDesaparecer(carregamento)
             }
 
-            botoesComprovante[i].click();
-
-            carregamento = getElementoCarregamento();
+            botoesComprovante[i].click()
             if (carregamento) {
-                await esperarElementoDesaparecer(carregamento, { checkViewport: false });
+                await esperarElementoDesaparecer(carregamento)
             }
 
-            const preEl = document.querySelector("pre");
-            const textoComprovante = preEl ? preEl.textContent : "";
-
-            if (!regexCodigo.test(textoComprovante)) {
-                botoesComprovante[i].closest("tr")?.remove();
+            carregamento = getElementoCarregamento()
+            if (carregamento) {
+                await esperarElementoDesaparecer(carregamento)
             }
 
-            fecharGuiaAtual();
+            //verifica se possui o codigo CEF em algum lugar
+            if (!regexCodigo.test(document.querySelector("pre").textContent)) 
+                botoesComprovante[i].closest("tr").remove()
 
-            carregamento = getElementoCarregamento();
+            carregamento = getElementoCarregamento()
             if (carregamento) {
-                await esperarElementoDesaparecer(carregamento, { checkViewport: false });
+                await esperarElementoDesaparecer(carregamento)
             }
         }
+
+        const botoes = document.querySelectorAll("span.icon.icon-closethick")
+        botoes[botoes.length-1]
+        botoes[botoes.length-2]
     }
 
     /**

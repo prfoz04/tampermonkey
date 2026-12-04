@@ -112,6 +112,8 @@
     async function filtrarTabela(tabela) {
         const botoesComprovante = tabela.querySelectorAll("a")
         const botoesFechar = document.querySelectorAll("span.icon.icon-closethick")
+        const regexCodigo = /CEF\d+( )*(\d+.)*\d{3},\d{2}TED/
+
         var carregamento
         for (let i = botoesComprovante.length - 1; i >= 0; i--) {
 
@@ -130,6 +132,10 @@
             if (carregamento) {
                 await esperarElementoDesaparecer(carregamento)
             }
+
+            //verifica se possui o codigo CEF em algum lugar
+            if (!regexCodigo.test(document.querySelector("pre").textContent))
+                botoesComprovante[i].closest("tr").remove()
 
             botoesFechar[botoesFechar.length-1].click()
             carregamento = getElementoCarregamento()
